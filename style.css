@@ -1,0 +1,30 @@
+/* Vyas Diagnostic - style.css : rang/design yahan badlo */
+:root{--blue:#0b3b8f;--red:#e31b23;--orange:#f26522;--bg:#f6fbff;--text:#17233b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:#fff}
+.navbar{position:sticky;top:0;background:#fff;border-bottom:1px solid #e5edf7;padding:10px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--blue);text-decoration:none}
+.brand img{width:48px;height:48px;object-fit:cover;border-radius:50%}
+nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:var(--text);text-decoration:none;font-weight:600}
+.nav-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,input,select,textarea{font:inherit;padding:11px;border:1px solid #cfdcec;border-radius:10px}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700;cursor:pointer}
+.btn.outline{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn.small{padding:8px 14px}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:56px 6vw;background:linear-gradient(135deg,#eaf5ff,#fff3ec)}
+.hero-logo{width:120px;height:120px;object-fit:cover;border-radius:50%}
+h1{font-size:clamp(32px,6vw,64px);color:var(--blue);margin:12px 0}
+.tagline{font-size:20px;font-weight:700}.hindi{color:var(--red);font-weight:700}
+.hero-card{background:#fff;border-radius:24px;padding:18px;text-align:center;font-size:18px;box-shadow:0 16px 40px #0b3b8f22}
+.hero-photo{width:100%;height:auto;display:block;border-radius:18px;object-fit:cover;margin-bottom:14px}
+.hero-card strong{font-size:24px}
+.section{padding:48px 6vw}.alt{background:var(--bg)}
+.about-grid{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:center}
+.about-grid img{width:100%;border-radius:20px;object-fit:cover}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}
+.card{background:#fff;border:1px solid #e5edf7;border-radius:16px;padding:18px}
+.price{font-size:24px;font-weight:800;color:var(--red)}
+form{display:grid;gap:12px;max-width:640px}
+.summary{background:#fff7ed;border:1px solid #fed7aa;padding:14px;border-radius:12px}
+.note{color:#5b6b82}iframe{width:100%;height:340px;border:0;border-radius:16px}
+footer{background:var(--blue);color:#fff;text-align:center;padding:22px}
+@media(max-width:760px){.hero,.about-grid{grid-template-columns:1fr}.brand span{font-size:14px}}
