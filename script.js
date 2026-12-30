@@ -64,22 +64,44 @@ document.getElementById("langToggle").addEventListener("click",()=>{
   document.querySelectorAll("[data-en]").forEach(el=>el.textContent=el.dataset[lang]);
 });
 
-// Patient / Owner demo (localStorage) - real reports ke liye backend lagega
-document.getElementById("ownerForm").addEventListener("submit",e=>{
-  e.preventDefault(); document.getElementById("ownerPanel").hidden=false;
-});
-document.getElementById("saveReport").addEventListener("click",()=>{
-  const reports=JSON.parse(localStorage.getItem("vdcReports")||"[]");
-  reports.push({name:upName.value,mobile:upMobile.value,pin:upPin.value,test:upTest.value,date:new Date().toLocaleDateString()});
-  localStorage.setItem("vdcReports",JSON.stringify(reports)); alert("Demo report save ho gayi");
-});
-document.getElementById("patientForm").addEventListener("submit",e=>{
-  e.preventDefault(); const f=new FormData(e.target);
-  const reports=JSON.parse(localStorage.getItem("vdcReports")||"[]")
-    .filter(r=>r.mobile===f.get("mobile") && r.pin===f.get("pin"));
-  document.getElementById("patientReports").innerHTML=reports.length
-    ? reports.map(r=>`<div class="card"><strong>${r.test}</strong><br>${r.name} • ${r.date}</div>`).join("")
-    : "<p>Abhi koi report nahi mili. Lab se PIN confirm karo.</p>";
-});
-
 renderTests(); updateSummary();
+
+// Owner / Patient portal
+const OWNER_PASSWORD = "vyas123"; // Owner password yahan badlein
+let ownerLoggedIn = false;
+document.getElementById("ownerForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const pw = new FormData(e.target).get("password");
+  if (pw === OWNER_PASSWORD) {
+    ownerLoggedIn = true;
+    document.getElementById("ownerForm").style.display = "none";
+    document.getElementById("ownerPanel").style.display = "block";
+  } else {
+    alert(lang === "en" ? "Wrong password" : "Galat password hai");
+  }
+});
+document.getElementById("ownerLogout").addEventListener("click", () => {
+  ownerLoggedIn = false;
+  document.getElementById("ownerPanel").style.display = "none";
+  document.getElementById("ownerForm").style.display = "";
+  document.getElementById("ownerForm").reset();
+});
+document.getElementById("uploadForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!ownerLoggedIn) return;
+  const f = new FormData(e.target);
+  const reports = JSON.parse(localStorage.getItem("vdcReports") || "[]");
+  reports.push({name:f.get("name"), mobile:f.get("mobile"), pin:f.get("pin"), test:f.get("test"), date:new Date().toLocaleDateString("en-IN")});
+  localStorage.setItem("vdcReports", JSON.stringify(reports));
+  alert(lang === "en" ? "Report saved successfully" : "Report save ho gayi");
+  e.target.reset();
+});
+document.getElementById("patientForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const reports = JSON.parse(localStorage.getItem("vdcReports") || "[]")
+    .filter(r => r.mobile === f.get("mobile") && r.pin === f.get("pin"));
+  document.getElementById("patientReports").innerHTML = reports.length
+    ? reports.map(r => `<p><strong>${r.test}</strong> — ${r.date}</p>`).join("")
+    : `<p>${lang === "en" ? "No report found. Please check your number and PIN." : "Koi report nahi mili. Number aur PIN check karein."}</p>`;
+});

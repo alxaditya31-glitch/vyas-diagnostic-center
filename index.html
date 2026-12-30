@@ -17,9 +17,9 @@
   </nav>
   <div class="nav-actions">
     <button id="langToggle" type="button">EN | Hinglish</button>
-    <a class="btn small" href="#book" data-en="Book Test" data-hi="Test Book Karo">Book Test</a>
     <a class="btn small outline" href="#patient" data-en="My Reports" data-hi="Meri Reports">My Reports</a>
-    <a class="btn small outline" href="#owner">Owner</a>
+    <a class="btn small outline" href="#owner" data-en="Owner Login" data-hi="Owner Login">Owner Login</a>
+    <a class="btn small" href="#book" data-en="Book Test" data-hi="Test Book Karo">Book Test</a>
   </div>
 </header>
 
@@ -33,14 +33,14 @@
     <a class="btn" href="#book" data-en="Book Appointment" data-hi="Appointment Book Karo">Book Appointment</a>
     <a class="btn outline" href="#tests" data-en="See Tests" data-hi="Tests Dekho">See Tests</a>
   </div>
-  <!-- HERO PHOTO BADALNA HO TO hero-lab.jpg replace kar do -->
+  
   <div class="hero-card"><img class="hero-photo" src="hero-lab.jpg" alt="Pathology lab — microscope and blood sample tubes"><strong>Pathology Lab</strong><br>Microscope • Blood Samples • ECG</div>
 </section>
 
 <section id="about" class="section">
   <h2 data-en="About Us" data-hi="Hamare Baare Mein">About Us</h2>
   <div class="about-grid">
-    <!-- PHOTO BADALNA HO TO owner.jpg replace kar do -->
+    
     <img src="owner.jpg" alt="Owner, Vyas Diagnostic Centre">
     <div>
       <h3>Lab In-charge</h3>
@@ -55,7 +55,7 @@
   <h2 data-en="Tests & Rates" data-hi="Tests aur Rate">Tests & Rates</h2>
   <input id="search" type="search" placeholder="Search test...">
   <div id="testGrid" class="grid"></div>
-  <p class="note" data-en="Rates can be edited in script.js CONFIG. Home collection charge extra." data-hi="Rate script.js ke CONFIG mein badal sakte ho. Ghar collection charge alag lagega."></p>
+  <p class="note" data-en="Home sample collection charge is extra." data-hi="Ghar par sample collection ka charge alag lagega.">Home sample collection charge is extra.</p>
 </section>
 
 <section id="book" class="section">
@@ -74,41 +74,45 @@
   </form>
 </section>
 
-<section id="patient" class="section alt">
-  <h2 data-en="Patient Portal — My Reports" data-hi="Patient Portal — Meri Reports">Patient Portal</h2>
-  <p class="note">Demo UI: real reports ke liye backend/database lagega. Ye version localStorage demo hai.</p>
-  <form id="patientForm">
-    <input name="name" required placeholder="Name">
-    <input name="mobile" required pattern="[0-9]{10}" placeholder="Mobile">
-    <input name="pin" required pattern="[0-9]{4}" placeholder="4-digit PIN">
-    <button class="btn" type="submit">Login</button>
-  </form>
-  <div id="patientReports"></div>
-</section>
-
-<section id="owner" class="section">
-  <h2>Owner Portal</h2>
-  <p class="note">Demo UI only. Real mein owner password + backend se report upload hoga. Settings sirf owner ko dikhega.</p>
-  <form id="ownerForm">
-    <input name="password" type="password" required placeholder="Owner Password (demo)">
-    <button class="btn" type="submit">Owner Login</button>
-  </form>
-  <div id="ownerPanel" hidden>
-    <h3>Report Upload (Demo)</h3>
-    <input id="upName" placeholder="Patient Name">
-    <input id="upMobile" placeholder="Patient Mobile">
-    <input id="upPin" placeholder="Patient PIN (4 digit)">
-    <input id="upTest" placeholder="Test Name">
-    <button class="btn" id="saveReport" type="button">Save Demo Report</button>
-    <p class="note">Rates/photo/WhatsApp badalne ke liye script.js upar CONFIG edit karo.</p>
-  </div>
-</section>
-
 <section id="contact" class="section alt">
   <h2 data-en="Contact / Map" data-hi="Sampark / Map">Contact / Map</h2>
   <p>Badhaiyaveer, Near Income Tax Office, Sultanpur</p>
   <p>Call / WhatsApp: <a href="https://wa.me/916392497016">6392497016</a></p>
   <iframe title="Map" src="https://www.google.com/maps?q=Badhaiyaveer+Near+Income+Tax+Office+Sultanpur&output=embed" loading="lazy"></iframe>
+</section>
+
+
+<section id="patient" class="section alt">
+  <h2 data-en="My Reports" data-hi="Meri Reports">My Reports</h2>
+  <p class="note" data-en="Enter your name, mobile number and the PIN given by the lab to see your report." data-hi="Apna naam, mobile number aur lab se mila PIN daalkar apni report dekhein.">Enter your name, mobile number and the PIN given by the lab to see your report.</p>
+  <form id="patientForm">
+    <input name="name" placeholder="Patient Name" required>
+    <input name="mobile" placeholder="Mobile Number" inputmode="numeric" required>
+    <input name="pin" placeholder="PIN / OTP" inputmode="numeric" required>
+    <button class="btn" type="submit" data-en="View My Report" data-hi="Meri Report Dekho">View My Report</button>
+  </form>
+  <div id="patientReports"></div>
+</section>
+
+<section id="owner" class="section">
+  <h2 data-en="Owner Portal" data-hi="Owner Portal">Owner Portal</h2>
+  <p class="note" data-en="This section is only for the lab owner. Please login to continue." data-hi="Ye section sirf lab owner ke liye hai. Aage badhne ke liye login karein.">This section is only for the lab owner. Please login to continue.</p>
+  <form id="ownerForm">
+    <input name="password" type="password" placeholder="Owner Password" required>
+    <button class="btn" type="submit" data-en="Login" data-hi="Login">Login</button>
+  </form>
+  <div id="ownerPanel" style="display:none">
+    <h3 data-en="Upload Patient Report" data-hi="Patient Report Upload Karo">Upload Patient Report</h3>
+    <form id="uploadForm">
+      <input name="name" placeholder="Patient Name" required>
+      <input name="mobile" placeholder="Patient Mobile Number" inputmode="numeric" required>
+      <input name="pin" placeholder="Patient PIN (4 digit)" inputmode="numeric" required>
+      <input name="test" placeholder="Test Name" required>
+      <input name="report" type="file" accept=".pdf,image/*">
+      <button class="btn" type="submit" data-en="Upload Report" data-hi="Report Upload Karo">Upload Report</button>
+    </form>
+    <button class="btn outline" id="ownerLogout" type="button" data-en="Logout" data-hi="Logout">Logout</button>
+  </div>
 </section>
 
 <footer>Vyas Diagnostic Centre • Sultanpur • Trusted Diagnostics... For a Healthier Tomorrow</footer>
