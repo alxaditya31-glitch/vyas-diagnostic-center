@@ -95,46 +95,46 @@ document.getElementById("uploadForm").addEventListener("submit", e => {
   if (!ownerLoggedIn) return;
   const f = new FormData(e.target);
   const file = f.get("report");
-  const save = (dataUrl) => {
-    const reports = JSON.parse(localStorage.getItem("vdcReports") || "[]");
-    reports.push({name:f.get("name"), mobile:f.get("mobile"), pin:f.get("pin"), test:f.get("test"), date:new Date().toLocaleDateString("en-IN"), file:dataUrl || "", fileName:file && file.name ? file.name : ""});
-    try {
-      localStorage.setItem("vdcReports", JSON.stringify(reports));
-      alert(lang === "en" ? "Report saved successfully" : "Report save ho gayi"); renderOwnerReports();
-      e.target.reset();
-    } catch (err) {
-      alert(lang === "en" ? "Report file is too large. Please upload a smaller photo/PDF." : "Report file bahut badi hai. Chhoti photo/PDF upload karein.");
-    }
+  const send = (dataUrl) => {
+    fetch(CONFIG.googleSheetUrl, {method:"POST", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({
+      action:"uploadReport", password:OWNER_PASSWORD, name:f.get("name"), mobile:f.get("mobile"),
+      pin:f.get("pin"), test:f.get("test"), fileData:dataUrl || "", fileName:file && file.name ? file.name : "report.jpg",
+      fileType:file && file.type ? file.type : "image/jpeg"
+    })}).then(r => r.json()).then(res => {
+      alert(res.ok ? (lang === "en" ? "Report uploaded successfully" : "Report upload ho gayi") : "Error: " + (res.error || ""));
+      if (res.ok) { e.target.reset(); renderOwnerReports(); }
+    }).catch(() => alert(lang === "en" ? "Upload failed, try again" : "Upload nahi hua, dobara try karo"));
   };
-  if (file && file.size) {
-    const reader = new FileReader();
-    reader.onload = () => save(reader.result);
-    reader.readAsDataURL(file);
-  } else {
-    save("");
-  }
+  if (file && file.size) { const reader = new FileReader(); reader.onload = () => send(reader.result); reader.readAsDataURL(file); }
+  else send("");
 });
 document.getElementById("patientForm").addEventListener("submit", e => {
   e.preventDefault();
   const f = new FormData(e.target);
-  const reports = JSON.parse(localStorage.getItem("vdcReports") || "[]")
-    .filter(r => r.mobile === f.get("mobile") && r.pin === f.get("pin"));
-  document.getElementById("patientReports").innerHTML = reports.length
-    ? reports.map(r => `<div style="margin:12px 0"><p><strong>${r.test}</strong> — ${r.date}</p>${r.file ? (r.file.startsWith("data:image") ? `<img src="${r.file}" alt="Report" style="max-width:100%;border-radius:12px"><br>` : "") + `<a class="btn small" href="${r.file}" download="${r.fileName || "report"}" target="_blank">${lang === "en" ? "View / Download Report" : "Report Dekho / Download Karo"}</a>` : ""}</div>`).join("")
-    : `<p>${lang === "en" ? "No report found. Please check your number and PIN." : "Koi report nahi mili. Number aur PIN check karein."}</p>`;
+  const box = document.getElementById("patientReports");
+  box.innerHTML = `<p>${lang === "en" ? "Loading..." : "Report dhundh rahe hain..."}</p>`;
+  fetch(`${CONFIG.googleSheetUrl}?mobile=${encodeURIComponent(f.get("mobile"))}&pin=${encodeURIComponent(f.get("pin"))}`)
+    .then(r => r.json()).then(res => {
+      const reports = res.reports || [];
+      box.innerHTML = reports.length
+        ? reports.map(r => `<div style="margin:12px 0"><p><strong>${r.test}</strong> — ${new Date(r.date).toLocaleDateString("en-IN")}</p>${r.file ? `<img src="${r.file}" alt="Report" style="max-width:100%;border-radius:12px" onerror="this.style.display='none'"><br><a class="btn small" href="${r.file}" target="_blank">${lang === "en" ? "View / Download Report" : "Report Dekho / Download Karo"}</a>` : ""}</div>`).join("")
+        : `<p>${lang === "en" ? "No report found. Please check your number and PIN." : "Koi report nahi mili. Number aur PIN check karein."}</p>`;
+    }).catch(() => { box.innerHTML = `<p>${lang === "en" ? "Something went wrong, try again." : "Kuch gadbad hui, dobara try karo."}</p>`; });
 });
-
 function renderOwnerReports() {
-  const reports = JSON.parse(localStorage.getItem("vdcReports") || "[]");
-  document.getElementById("ownerReports").innerHTML = reports.length
-    ? reports.map((r,i) => `<p><strong>${r.name}</strong> (${r.mobile}) — ${r.test} — ${r.date} <button class="btn small outline" type="button" onclick="deleteReport(${i})">${lang === "en" ? "Delete" : "Delete Karo"}</button></p>`).join("")
-    : `<p>${lang === "en" ? "No reports uploaded yet." : "Abhi koi report upload nahi hui."}</p>`;
+  const box = document.getElementById("ownerReports");
+  box.innerHTML = `<p>${lang === "en" ? "Loading..." : "Reports load ho rahi hain..."}</p>`;
+  fetch(`${CONFIG.googleSheetUrl}?action=listReports&password=${encodeURIComponent(OWNER_PASSWORD)}`)
+    .then(r => r.json()).then(res => {
+      const reports = res.reports || [];
+      box.innerHTML = reports.length
+        ? reports.map(r => `<p><strong>${r.name}</strong> (${r.mobile}) — ${r.test} — ${new Date(r.date).toLocaleDateString("en-IN")} <button class="btn small outline" type="button" onclick="deleteReport(${r.row})">${lang === "en" ? "Delete" : "Delete Karo"}</button></p>`).join("")
+        : `<p>${lang === "en" ? "No reports uploaded yet." : "Abhi koi report upload nahi hui."}</p>`;
+    }).catch(() => { box.innerHTML = ""; });
 }
-window.deleteReport = function(i) {
+window.deleteReport = function(row) {
   if (!ownerLoggedIn) return;
   if (!confirm(lang === "en" ? "Delete this report?" : "Ye report delete kar dein?")) return;
-  const reports = JSON.parse(localStorage.getItem("vdcReports") || "[]");
-  reports.splice(i,1);
-  localStorage.setItem("vdcReports", JSON.stringify(reports));
-  renderOwnerReports();
+  fetch(CONFIG.googleSheetUrl, {method:"POST", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({action:"deleteReport", password:OWNER_PASSWORD, row})})
+    .then(r => r.json()).then(() => renderOwnerReports());
 };
