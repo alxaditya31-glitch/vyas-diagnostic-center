@@ -63,7 +63,8 @@
   <form id="bookForm">
     <input name="name" required placeholder="Patient Name">
     <input name="mobile" required pattern="[0-9]{10}" placeholder="Mobile Number (10 digit)">
-    <select name="test" id="testSelect"></select>
+    <p style="margin:4px 0"><strong>Select Tests (jitne chaaho tick karo)</strong></p>
+    <div id="testSelect" style="display:grid;gap:8px;max-height:320px;overflow:auto;padding:12px;border:1px solid #cfdcec;border-radius:12px;background:#fff"></div>
     <input name="date" type="date" required>
     <select name="slot"><option>7–9 AM</option><option>9–11 AM</option><option>11 AM–1 PM</option><option>1–3 PM</option><option>3–5 PM</option><option>5–7 PM</option><option>7–9 PM</option></select>
     <label><input type="radio" name="place" value="Lab par" checked> Lab par</label>

@@ -51,34 +51,56 @@ let lang = "en";
 const grid = document.getElementById("testGrid");
 const select = document.getElementById("testSelect");
 
+const selectedTests = new Set();
+window.toggleTest = function(i, checked){
+  if(checked) selectedTests.add(i); else selectedTests.delete(i);
+  document.querySelectorAll(`input[data-test-index="${i}"]`).forEach(c=>c.checked=checked);
+  updateSummary();
+};
+window.bookTest = function(i){
+  selectedTests.add(i);
+  document.querySelectorAll(`input[data-test-index="${i}"]`).forEach(c=>c.checked=true);
+  document.getElementById('book').scrollIntoView({behavior:'smooth'});
+  updateSummary();
+};
 function renderTests(filter=""){
   grid.innerHTML=""; select.innerHTML="";
   CONFIG.tests.forEach((t,i)=>{
-    const opt=document.createElement("option"); opt.value=i; opt.textContent=`${t.name} — ₹${t.price}`; select.appendChild(opt);
+    const label=document.createElement("label");
+    label.style.cssText="display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer";
+    label.innerHTML=`<span><input type="checkbox" data-test-index="${i}" ${selectedTests.has(i)?"checked":""} onchange="toggleTest(${i},this.checked)"> ${t.name}</span><strong>₹${t.price}</strong>`;
+    select.appendChild(label);
     if(t.name.toLowerCase().includes(filter.toLowerCase())){
       const d=document.createElement("div"); d.className="card";
-      d.innerHTML=`<h3>${t.name}</h3><div class="price">₹${t.price}</div><button class="btn small" onclick="document.getElementById('testSelect').value=${i};document.getElementById('book').scrollIntoView({behavior:'smooth'});updateSummary()">Book</button>`;
+      d.innerHTML=`<h3>${t.name}</h3><div class="price">₹${t.price}</div><label style="display:block;margin:8px 0"><input type="checkbox" data-test-index="${i}" ${selectedTests.has(i)?"checked":""} onchange="toggleTest(${i},this.checked)"> Select</label><button type="button" class="btn small" onclick="bookTest(${i})">Book</button>`;
       grid.appendChild(d);
     }
   });
 }
+function selectedList(){
+  return [...selectedTests].sort((a,b)=>a-b).map(i=>CONFIG.tests[i]);
+}
 function updateSummary(){
-  const t=CONFIG.tests[select.value||0];
+  const list=selectedList();
   const place=document.querySelector('input[name=place]:checked').value;
-  const total=t.price+(place==="Ghar par"?CONFIG.homeCharge:0);
-  document.getElementById("summary").textContent=`${t.name}: ₹${t.price} | ${place}${place==="Ghar par"?" + ₹"+CONFIG.homeCharge:""} | Total: ₹${total}`;
+  const subtotal=list.reduce((s,t)=>s+t.price,0);
+  const total=subtotal+(place==="Ghar par"&&list.length?CONFIG.homeCharge:0);
+  document.getElementById("summary").innerHTML=list.length
+    ? list.map(t=>`${t.name}: ₹${t.price}`).join("<br>") + `<br>${place}${place==="Ghar par"?" + ₹"+CONFIG.homeCharge:""}<br><strong>Total: ₹${total}</strong>`
+    : "Koi test select nahi kiya — upar se tick karo.";
 }
 document.getElementById("search").addEventListener("input",e=>renderTests(e.target.value));
-select.addEventListener("change",updateSummary);
 document.querySelectorAll('input[name=place]').forEach(r=>r.addEventListener("change",updateSummary));
 
 document.getElementById("bookForm").addEventListener("submit",e=>{
   e.preventDefault();
-  const f=new FormData(e.target); const t=CONFIG.tests[f.get("test")];
-  const place=f.get("place"); const total=t.price+(place==="Ghar par"?CONFIG.homeCharge:0);
-  const msg=`New Booking - Vyas Diagnostic Centre%0AName: ${encodeURIComponent(f.get("name"))}%0AMobile: ${f.get("mobile")}%0ATest: ${encodeURIComponent(t.name)}%0ADate: ${f.get("date")}%0ATime: ${encodeURIComponent(f.get("slot"))}%0APlace: ${encodeURIComponent(place)}%0AAddress: ${encodeURIComponent(f.get("address")||"-")}%0ATotal: Rs ${total}`;
+  const f=new FormData(e.target); const list=selectedList();
+  if(!list.length){ alert(lang==="en" ? "Please select at least one test" : "Kam se kam ek test select karo"); return; }
+  const testNames=list.map(t=>`${t.name} (Rs ${t.price})`).join(", ");
+  const place=f.get("place"); const total=list.reduce((s,t)=>s+t.price,0)+(place==="Ghar par"?CONFIG.homeCharge:0);
+  const msg=`New Booking - Vyas Diagnostic Centre%0AName: ${encodeURIComponent(f.get("name"))}%0AMobile: ${f.get("mobile")}%0ATests: ${encodeURIComponent(testNames)}%0ADate: ${f.get("date")}%0ATime: ${encodeURIComponent(f.get("slot"))}%0APlace: ${encodeURIComponent(place)}%0AAddress: ${encodeURIComponent(f.get("address")||"-")}%0ATotal: Rs ${total}`;
   if (CONFIG.googleSheetUrl) {
-    fetch(CONFIG.googleSheetUrl, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({name:f.get("name"), mobile:f.get("mobile"), address:f.get("address"), test:t.name, place, total, time:f.get("time")})}).catch(()=>{});
+    fetch(CONFIG.googleSheetUrl, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({name:f.get("name"), mobile:f.get("mobile"), address:f.get("address"), test:testNames, place, total, time:f.get("slot")})}).catch(()=>{});
   }
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${msg}`,"_blank");
 });
